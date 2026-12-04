@@ -63,10 +63,10 @@ class PageMapLayout {
   void _layout() {
     final counts = <String, Map<String, int>>{};
     for (final p in flow.pages) {
-      for (final h in p.hotspots) {
-        if (h.isBack || flow.page(h.to) == null || h.to == p.slug) continue;
+      for (final to in p.opens) {
+        if (to == '@back' || flow.page(to) == null || to == p.slug) continue;
         final m = counts.putIfAbsent(p.slug, () => {});
-        m[h.to] = (m[h.to] ?? 0) + 1;
+        m[to] = (m[to] ?? 0) + 1;
       }
       // A page that moves on by itself leads to its next page, with no tap.
       final a = p.advance;

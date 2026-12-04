@@ -27,8 +27,8 @@ class Device {
   /// The system insets a real build sees (status bar / notch on top, home indicator below).
   final EdgeInsets insets;
 
-  /// Pages scale every length by screen width (flutter_screenutil `.w` / `.sp`).
-  double get scale => size.width / kDesign.width;
+  /// Screen points per design point: pages that scale by screen width grow with it, plain-sized pages do not.
+  double get scale => kScaled ? size.width / kDesign.width : 1;
 }
 
 final List<Device> kDevices = [
@@ -51,6 +51,14 @@ final List<Device> kDevices = [
 ];
 
 final ValueNotifier<Device> kDevice = ValueNotifier(kDevices.first);
+
+/// Whether the pages scale every length by screen width (flow.json `scaled`, true unless it says otherwise): plain
+/// sized pages (the lean writer, owner 2026-12-04) keep design points on every screen.
+bool kScaled = true;
+
+/// Whether the run published the Result view's data (report/run000_data, flow.json `result`, true unless it says
+/// otherwise); a lean run's report is one page the Run report button opens.
+bool kHasResult = true;
 
 Size get kScreen => kDevice.value.size;
 
@@ -176,6 +184,8 @@ class PageMeta {
     this.keptFrom,
     this.advance,
     this.feature,
+    this.transition,
+    this.links = const [],
   });
 
   factory PageMeta.fromJson(Map<String, dynamic> j) => PageMeta(
@@ -208,6 +218,8 @@ class PageMeta {
           _ => null,
         },
         feature: j['feature'] as String?,
+        transition: j['transition'] as String?,
+        links: (j['links'] as List? ?? const []).cast<String>(),
       );
 
   final String slug;
@@ -251,11 +263,20 @@ class PageMeta {
   /// The feature the page belongs to (lib/feature/<feature>/), as kntgen-naming placed it.
   final String? feature;
 
+  /// How the page comes in when a control's own navigation opens it and no tap area says (a state swaps in).
+  final String? transition;
+
+  /// The pages its controls open themselves, with no tap area drawn over them (`@back` for a step back).
+  final List<String> links;
+
+  /// Every page a tap on this page opens: its tap areas' and its controls' own.
+  List<String> get opens => [for (final h in hotspots) h.to, ...links];
+
   /// The size this page is scaled against on the current screen: its size class, else the design's (D1248).
   Size get design => designFor(kPageDefs[slug], kScreen);
 
-  /// Screen points per design point (flutter_screenutil `.w` / `.sp`).
-  double get scale => kScreen.width / design.width;
+  /// Screen points per design point, as [Device.scale].
+  double get scale => kScaled ? kScreen.width / design.width : 1;
 
   /// The width its design picture is drawn at: its own for a responsive page, else the design's.
   double get drawnWidth =>
@@ -308,6 +329,8 @@ class PrototypeFlow {
     final j = jsonDecode(await loadProtoString('assets/proto/flow.json'))
         as Map<String, dynamic>;
     _addControls(j['pages'] as List, await _taps());
+    kScaled = j['scaled'] as bool? ?? true;
+    kHasResult = j['result'] as bool? ?? true;
     return PrototypeFlow(
       start: j['start'] as String,
       figmaFile: j['figma_file'] as String,

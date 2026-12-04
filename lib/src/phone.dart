@@ -15,7 +15,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// One entry of the prototype's navigation stack.
 class StackEntry {
@@ -79,9 +78,8 @@ class PhoneScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phone = phoneMedia(context);
-    // ScreenUtilInit sizes from the browser window (View), not MediaQuery; pin it to the phone.
-    final design = designFor(kPageDefs[stack.last.slug], phone.size);   // D1248: the top page's size class
-    ScreenUtil.configure(data: phone, designSize: design, splitScreenMode: false, minTextAdapt: false);
+    // D1248: the top page's size class
+    kSetup.onScreen?.call(phone, designFor(kPageDefs[stack.last.slug], phone.size));
     return MediaQuery(
       data: phone,
       child: Builder(

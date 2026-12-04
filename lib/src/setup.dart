@@ -59,6 +59,7 @@ class PreviewSetup {
     this.resources,
     this.buildId,
     this.pageRouter,
+    this.onScreen,
   });
 
   final String title;
@@ -98,6 +99,10 @@ class PreviewSetup {
 
   /// The theme of every page that has none of its own (one project, one theme).
   final ThemeData Function()? theme;
+
+  /// Told the phone's screen and the design size its top page is drawn against before the pages lay out: pages
+  /// that scale their lengths by screen width (flutter_screenutil) configure that here; plain-sized pages need none.
+  final void Function(MediaQueryData screen, Size design)? onScreen;
 
   /// The project's tokens as the app reads them, for the Resources view; null when the pages are not one project.
   final PreviewResources? resources;

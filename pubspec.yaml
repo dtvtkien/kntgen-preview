@@ -8,7 +8,6 @@ dependencies:
     sdk: flutter
   flutter_test:   # lib/tap_anchor.dart only, the build's tap probe (D597); the preview never imports it
     sdk: flutter
-  flutter_screenutil: ^5.9.3
   flutter_svg: ^2.0.0
   easy_localization: ^3.0.7
   url_launcher: ^6.3.2

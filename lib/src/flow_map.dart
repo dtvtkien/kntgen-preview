@@ -62,7 +62,7 @@ class _FlowMapViewState extends State<FlowMapView> {
     ];
     final deadEnd = [
       for (final p in flow.pages)
-        if (p.hotspots.isEmpty && p.advance == null) p.slug,
+        if (p.opens.isEmpty && p.advance == null) p.slug,
     ];
     return Builder(
       builder: (context) {
@@ -327,10 +327,13 @@ class _Card extends StatelessWidget {
                               child: Text(
                                 page.title,
                                 overflow: TextOverflow.ellipsis,
+                                // a set line height: iOS's system font is
+                                // taller than the web's, past the 34 px strip
                                 style: const TextStyle(
                                   color: kInk,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
+                                  height: 1.25,
                                 ),
                               ),
                             ),
@@ -345,15 +348,18 @@ class _Card extends StatelessWidget {
                               ? 'no way in'
                               : !page.ready
                               ? 'not ready'
-                              : page.advance != null && page.hotspots.isEmpty
+                              : page.advance != null && page.opens.isEmpty
                               ? 'moves on after '
                                     '${page.advance!.after.inMilliseconds / 1000} s'
+                              : page.hotspots.isEmpty
+                              ? '${page.links.length} links'
                               : '${page.hotspots.length} tap areas',
                           style: TextStyle(
                             color: deadEnd
                                 ? const Color(0xFFE5645B)
                                 : (noWayIn ? kWarn : kMuted),
                             fontSize: 11,
+                            height: 1.25,
                           ),
                         ),
                       ],

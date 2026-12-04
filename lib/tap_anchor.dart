@@ -9,7 +9,6 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kntgen_preview/src/os_chrome_switch.dart';
 import 'package:kntgen_preview/src/phone.dart';
@@ -126,7 +125,7 @@ Future<_Laid> _layOut(WidgetTester tester, PreviewPage def, Size size, {required
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
   final media = MediaQueryData(size: size, devicePixelRatio: 2);
-  ScreenUtil.configure(data: media, designSize: designFor(def, size), splitScreenMode: false, minTextAdapt: false);
+  kSetup.onScreen?.call(media, designFor(def, size));
   kShowOsChrome.value = true;
   final root = GlobalKey();
   final host = def.tapHost ?? kSetup.tapHost;

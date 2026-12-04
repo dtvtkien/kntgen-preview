@@ -295,6 +295,7 @@ class _PrototypeHomeState extends State<PrototypeHome>
     if (to == null || _view != AppView.prototype) return _miss();
     final transition =
         _current.hotspots.where((h) => h.to == to).firstOrNull?.transition ??
+        flow.page(to)?.transition ??
         'push';
     switch (how) {
       case RouteOpen.push:
@@ -472,7 +473,7 @@ class _PrototypeHomeState extends State<PrototypeHome>
       _setView(_inspect ? AppView.prototype : AppView.inspect);
     } else if (k == LogicalKeyboardKey.keyM) {
       _setView(_view == AppView.map ? AppView.prototype : AppView.map);
-    } else if (k == LogicalKeyboardKey.keyK) {
+    } else if (k == LogicalKeyboardKey.keyK && kHasResult) {
       _setView(_view == AppView.result ? AppView.prototype : AppView.result);
     } else if (k == LogicalKeyboardKey.keyA) {
       _setView(
@@ -1733,7 +1734,7 @@ class _PageRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final us = page.scores['ui_structural'];
     String score(String k) => page.scores[k]?.toStringAsFixed(2) ?? '–';
-    final links = page.hotspots.length;
+    final links = page.opens.length;
     final img = page.figmaImage ?? page.fallbackImage;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
@@ -1871,6 +1872,12 @@ class _PageRow extends StatelessWidget {
   }
 }
 
+/// The views this run has: a run without the Result view's data (flow.json `result: false`) leaves it out.
+List<(AppView, IconData, IconData, String, String)> get _shownViews => [
+  for (final e in _kViews)
+    if (e.$1 != AppView.result || kHasResult) e,
+];
+
 const _kViews = [
   (
     AppView.prototype,
@@ -1942,7 +1949,7 @@ class _NavRail extends StatelessWidget {
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  for (final (v, icon, on, name, tip) in _kViews)
+                  for (final (v, icon, on, name, tip) in _shownViews)
                     _RailItem(
                       icon: v == view ? on : icon,
                       label: name,
@@ -2090,11 +2097,11 @@ class _BottomViews extends StatelessWidget {
           border: Border(top: BorderSide(color: kLine)),
         ),
         child: NavigationBar(
-          selectedIndex: _kViews.indexWhere((e) => e.$1 == view),
+          selectedIndex: _shownViews.indexWhere((e) => e.$1 == view),
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          onDestinationSelected: (i) => onView(_kViews[i].$1),
+          onDestinationSelected: (i) => onView(_shownViews[i].$1),
           destinations: [
-            for (final (_, icon, on, name, tip) in _kViews)
+            for (final (_, icon, on, name, tip) in _shownViews)
               NavigationDestination(
                 icon: Icon(icon),
                 selectedIcon: Icon(on),
